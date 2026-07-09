@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# get-news
 
-## Getting Started
+Agregador de notícias em Next.js com feeds RSS, busca no Google News e bookmarks locais.
 
-First, run the development server:
+## Funcionalidades (v1)
+
+- Feed agregado de RSS (BBC World, Reuters, TechCrunch)
+- Busca no Google News por termo (ex: "Max Maciel") — sem API key
+- NewsAPI opcional com NEWSAPI_KEY
+- Filtros por fonte, categoria e data
+- Bookmarks persistidos no navegador (localStorage)
+- Cache server-side com TTL configurável
+- Refresh manual do cache
+
+## Pré-requisitos
+
+- Node.js 20+
+
+## Instalação
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Variáveis de ambiente
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variável | Obrigatória | Descrição |
+|----------|-------------|-----------|
+| NEWSAPI_KEY | Não | Habilita fonte NewsAPI |
+| NEWS_CACHE_TTL_MS | Não | TTL do cache em ms (padrão: 900000 = 15 min) |
 
-## Learn More
+## API
 
-To learn more about Next.js, take a look at the following resources:
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| GET | /api/news | Artigos agregados (filtros: q, source, category, from, to) |
+| POST | /api/news/refresh | Limpa cache e rebusca feeds |
+| GET | /api/sources | Lista fontes habilitadas |
+| GET | /api/search?q=... | Busca Google News (filtros: from, to, refresh=true) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Exemplo: buscar notícias sobre Max Maciel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+curl "http://localhost:3000/api/search?q=Max%20Maciel"
+```
 
-## Deploy on Vercel
+## Busca no Google News
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Digite o termo (ex: `Max Maciel` ou `Max Maciel deputado distrital`)
+2. Pressione Enter ou clique em **Buscar**
+3. Veja resultados do Google News (locale pt-BR)
+4. **Limpar busca** volta ao feed RSS padrão
+5. **Refresh** atualiza o cache da busca
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Adicionar nova fonte
+
+1. Crie um adapter em `src/sources/` implementando `NewsSource`
+2. Registre em `src/sources/index.ts`
+
+## Scripts
+
+```bash
+npm run dev      # desenvolvimento
+npm run build    # build produção
+npm run start    # servidor produção
+npm run lint     # lint
+```
+
+## Smoke test
+
+1. Carregar feed na home (sem API key)
+2. Clicar Refresh
+3. Testar filtros de data/categoria
+4. Buscar "Max Maciel" no Google News
+5. Limpar busca e confirmar retorno ao RSS
+6. Bookmarkar artigo, recarregar página, confirmar persistência
+
+## Stack
+
+- Next.js 16 (App Router)
+- TypeScript
+- Tailwind CSS
+- rss-parser
+
+## Licença
+
+Privado — uso pessoal.
